@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 
 import {
@@ -65,8 +66,17 @@ export default function FormularioGasto({
       (item) => item.toLowerCase() === nombre.toLowerCase()
     );
 
+    // #estudiar: Evita registrar una categoría que ya existe.
+    if (existente) {
+      Alert.alert(
+        'Categoría duplicada',
+        `La categoría "${existente}" ya está registrada.`
+      );
+      return;
+    }
+
     seleccionarCategoria(
-      existente || nombre.charAt(0).toUpperCase() + nombre.slice(1)
+      nombre.charAt(0).toUpperCase() + nombre.slice(1)
     );
 
     setNuevaCategoria('');

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet } from 'react-native';
 
@@ -13,7 +14,7 @@ export default function App() {
 
   // Simula el tiempo inicial de preparación de la aplicación.
   useEffect(() => {
-    const tiempo = setTimeout(() => setCargando(false), 1800);
+    const tiempo = setTimeout(() => setCargando(false), 3000);
     return () => clearTimeout(tiempo);
   }, []);
 
