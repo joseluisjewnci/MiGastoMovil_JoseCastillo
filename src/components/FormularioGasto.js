@@ -15,19 +15,10 @@ import {
 
 import { validarGasto } from '../utils/validaciones';
 
-const CATEGORIAS_INICIALES = [
-  'Alimentación',
-  'Transporte',
-  'Vivienda',
-  'Salud',
-  'Educación',
-  'Entretenimiento',
-  'Otros',
-];
-
 export default function FormularioGasto({
   onAgregar,
   categorias = [],
+  onAgregarCategoria,
 }) {
   const [categoria, setCategoria] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -36,10 +27,10 @@ export default function FormularioGasto({
   const [modalVisible, setModalVisible] = useState(false);
   const [nuevaCategoria, setNuevaCategoria] = useState('');
 
-  const opciones = [
-    ...new Set([...CATEGORIAS_INICIALES, ...categorias]),
-  ];
+  // #estudiar: Evita mostrar categorías repetidas en el selector.
+  const opciones = [...new Set(categorias)];
 
+  // Seleccionar una categoría existente.
   function seleccionarCategoria(item) {
     setCategoria(item);
 
@@ -51,7 +42,8 @@ export default function FormularioGasto({
     setModalVisible(false);
   }
 
-  function agregarCategoriaPersonalizada() {
+  // #estudiar: Registra una categoría personalizada mediante la API.
+  async function agregarCategoriaPersonalizada() {
     const nombre = nuevaCategoria.trim();
 
     if (!nombre) {
@@ -62,11 +54,11 @@ export default function FormularioGasto({
       return;
     }
 
+    // #estudiar: Compara sin distinguir mayúsculas y minúsculas.
     const existente = opciones.find(
       (item) => item.toLowerCase() === nombre.toLowerCase()
     );
 
-    // #estudiar: Evita registrar una categoría que ya existe.
     if (existente) {
       Alert.alert(
         'Categoría duplicada',
@@ -75,14 +67,21 @@ export default function FormularioGasto({
       return;
     }
 
-    seleccionarCategoria(
-      nombre.charAt(0).toUpperCase() + nombre.slice(1)
-    );
+    try {
+      const categoriaGuardada = await onAgregarCategoria(nombre);
 
-    setNuevaCategoria('');
+      seleccionarCategoria(categoriaGuardada);
+      setNuevaCategoria('');
+    } catch (error) {
+      Alert.alert(
+        'No se pudo crear la categoría',
+        error.message
+      );
+    }
   }
 
-  function registrarGasto() {
+  // #estudiar: Valida y envía el gasto a la API.
+  async function registrarGasto() {
     const nuevoGasto = {
       categoria,
       descripcion,
@@ -97,19 +96,22 @@ export default function FormularioGasto({
       return;
     }
 
-    onAgregar({
+    const guardado = await onAgregar({
       categoria: categoria.trim(),
       descripcion: descripcion.trim(),
       valor: Number(valor),
       fecha: new Date().toISOString().slice(0, 10),
     });
 
-    setCategoria('');
-    setDescripcion('');
-    setValor('');
-    setErrores({});
+    // #estudiar: Solo limpia los campos si la API guardó el gasto.
+    if (guardado) {
+      setCategoria('');
+      setDescripcion('');
+      setValor('');
+      setErrores({});
 
-    Keyboard.dismiss();
+      Keyboard.dismiss();
+    }
   }
 
   return (
